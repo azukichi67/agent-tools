@@ -35,6 +35,10 @@ logs:
 status:
     docker compose ps
 
+# Docker のデータディスクを縮めて C ドライブの空きを戻す。途中で全コンテナが止まり、UAC の確認が出る
+compact:
+    powershell -NoProfile -ExecutionPolicy Bypass -File scripts/compact-docker-disk.ps1
+
 # 停止して volume も消す。home（gh・claude の認証）と workspace（リポジトリ）も消える
 destroy:
     docker compose down -v

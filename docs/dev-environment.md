@@ -15,6 +15,7 @@ VS Code の devcontainer は使わない。sshd を常駐させたコンテナ�
 | `docker/dev-path.sh` | ログインシェルの PATH に mise と claude を足す |
 | `docker/entrypoint.sh` | ホストキー生成、公開鍵を `authorized_keys` にコピー、sshd 起動 |
 | `justfile` | 起動・接続などのタスク |
+| `scripts/compact-docker-disk.ps1` | Docker のデータディスクを縮める（`just compact`） |
 | `.env.example` | `.env` の雛形 |
 
 volume は次の 3 つ。`COMPOSE_PROJECT_NAME` が接頭辞になるため、範囲ごとに分かれる。
@@ -113,3 +114,7 @@ Node 以外の言語ランタイムは、まず mise で入れられるか検討
 
 - `just destroy` は volume も消す。認証情報もリポジトリも失われる。
 - キャッシュや古いイメージが溜まるので、`docker system df` で容量を確認し、`docker system prune` で掃除する。
+- Docker の中でデータを消しても、ホストの `docker_data.vhdx` は縮まない。C ドライブの空きを戻すには `just compact` を実行する。
+  - 実行すると、未使用のビルドキャッシュを消し、fstrim を実行してから diskpart で compact する
+  - 途中で Docker Desktop を止めるため、全コンテナが一度止まる
+  - 管理者権限が要るので、UAC の確認が出る
